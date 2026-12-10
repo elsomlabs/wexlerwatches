@@ -753,4 +753,34 @@ var FEEDBACK_SCORE = '100%';
 function f(){var r=im.getBoundingClientRect(),t=a.getBoundingClientRect(),h=r.height;
 a.style.setProperty('--it',(r.top-t.top)+'px');a.style.setProperty('--ih',h+'px');}
 f();addEventListener('load',f);addEventListener('resize',f);if(window.ResizeObserver){var o=new ResizeObserver(f);o.observe(a);o.observe(im);}})();
+</script><script>
+/* soft scroll: eases mouse-wheel scrolling (desktop pointers only; touch, keyboard and reduced-motion stay native) */
+(function(){
+  if(!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches||!matchMedia('(pointer:fine)').matches)return;
+  var cur=window.scrollY,target=cur,raf=0,EASE=0.11;
+  function max(){return document.documentElement.scrollHeight-window.innerHeight}
+  function tick(){
+    cur+=(target-cur)*EASE;
+    if(Math.abs(target-cur)<0.5)cur=target;
+    window.scrollTo({top:cur,behavior:'instant'});
+    raf=cur!==target?requestAnimationFrame(tick):0;
+  }
+  function scrollable(el){
+    while(el&&el!==document.body&&el!==document.documentElement){
+      var cs=getComputedStyle(el);
+      if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)return true;
+      el=el.parentElement;
+    }
+    return false;
+  }
+  addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.metaKey||e.defaultPrevented||Math.abs(e.deltaY)<Math.abs(e.deltaX)||scrollable(e.target))return;
+    e.preventDefault();
+    var dy=e.deltaMode===1?e.deltaY*32:e.deltaMode===2?e.deltaY*window.innerHeight:e.deltaY;
+    if(!raf){cur=window.scrollY;target=cur}
+    target=Math.max(0,Math.min(max(),target+dy));
+    if(!raf)raf=requestAnimationFrame(tick);
+  },{passive:false});
+  addEventListener('scroll',function(){if(!raf){cur=target=window.scrollY}},{passive:true});
+})();
 </script></body></html>
